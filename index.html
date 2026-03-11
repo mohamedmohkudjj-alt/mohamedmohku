@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <title>Mohamed Benaissa | محمد بن عيسى</title>
+    <meta name="description" content="الموقع الرسمي والمنصة الشخصية لمحمد بن عيسى - Mohamed Benaissa. مساحة آمنة لحفظ الملاحظات وإدارة المحتوى الشخصي.">
+    <meta name="keywords" content="Mohamed Benaissa, محمد بن عيسى, mohamedbenaissa, موقع محمد بن عيسى, مفكرة محمد بن عيسى">
+    <meta name="author" content="Mohamed Benaissa">
+    <meta name="robots" content="index, follow">
+    
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(-45deg, #23a6d5, #23d5ab, #e73c7e, #ee7752);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: var(--primary-gradient);
+            background-size: 400% 400%;
+            animation: gradientMove 15s ease infinite;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* الحاويات الرئيسية */
+        #main-container, #auth-page { display: none; }
+        
+        #main-container {
+            text-align: center; background: rgba(255, 255, 255, 0.1);
+            padding: 60px 80px; border-radius: 30px;
+            backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.3);
+            cursor: pointer; transition: 0.3s;
+        }
+        #main-container:hover { transform: scale(1.02); background: rgba(255, 255, 255, 0.15); }
+
+        h1 { color: white; font-size: 3.5rem; letter-spacing: 5px; text-transform: uppercase; }
+
+        /* بطاقة الدخول */
+        .auth-card { background: white; padding: 40px; border-radius: 25px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); text-align: center; width: 400px; }
+        .btn { display: block; width: 100%; padding: 15px; margin: 10px 0; border: none; border-radius: 12px; font-weight: 600; cursor: pointer; transition: 0.3s; }
+        .btn-primary { background: #23a6d5; color: white; }
+        .btn-secondary { background: #f0f2f5; color: #333; }
+
+        /* واجهة الملاحظات */
+        #content-dashboard { display: none; position: absolute; top: 0; width: 100%; height: 100vh; padding-top: 80px; text-align: center; overflow-y: auto; }
+        #notes-display { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; padding: 20px 10%; text-align: right; }
+        .note-card { background: #fff9c4; padding: 15px; border-radius: 10px; box-shadow: 3px 3px 10px rgba(0,0,0,0.1); position: relative; animation: fadeIn 0.4s ease; }
+        .delete-note { position: absolute; top: 5px; left: 5px; cursor: pointer; color: red; font-size: 0.8rem; }
+
+        /* البروفايل */
+        #user-profile { display: none; position: fixed; top: 15px; left: 15px; z-index: 1000; }
+        .profile-icon { width: 45px; height: 45px; background: #23a6d5; color: white; border-radius: 50%; display: flex; justify-content: center; align-items: center; cursor: pointer; border: 2px solid white; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .profile-dropdown { display: none; position: absolute; top: 55px; left: 0; background: white; padding: 15px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); min-width: 180px; text-align: right; }
+
+        #note-editor { display: none; position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%); background: white; padding: 20px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); width: 90%; max-width: 400px; z-index: 101; }
+        textarea { width: 100%; height: 100px; border: 1px solid #ddd; border-radius: 10px; padding: 10px; resize: none; margin-bottom: 10px; font-family: inherit; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body onload="checkLogin()">
+
+    <div id="main-container" onclick="showAuth()">
+        <h1>Mohamed Benaissa</h1>
+    </div>
+
+    <div id="auth-page">
+        <div class="auth-card">
+            <div id="initial-options">
+                <h2 style="margin-bottom:20px;">مرحباً بك</h2>
+                <button class="btn btn-primary" onclick="showSignup()">إنشاء حساب جديد</button>
+            </div>
+            <div id="signup-form" style="display:none;">
+                <input type="text" id="nameInput" placeholder="الاسم الكامل" style="width:100%; padding:12px; margin-bottom:10px; border-radius:10px; border:1px solid #ddd; outline:none;">
+                <input type="date" id="dateInput" style="width:100%; padding:12px; margin-bottom:10px; border-radius:10px; border:1px solid #ddd; outline:none;">
+                <button class="btn btn-primary" onclick="saveAccount()">تأكيد وحفظ البيانات</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="user-profile">
+        <div class="profile-icon" onclick="toggleDropdown()">👤</div>
+        <div class="profile-dropdown" id="dropdown">
+            <p><strong>الاسم:</strong> <span id="dispName"></span></p>
+            <p><strong>الميلاد:</strong> <span id="dispDate"></span></p>
+            <hr style="margin:10px 0; border-top:1px solid #eee;">
+            <p style="color:red; cursor:pointer;" onclick="logout()">مسح البيانات والخروج</p>
+        </div>
+    </div>
+
+    <div id="content-dashboard">
+        <h2 style="color:#333;">مساحتك الشخصية</h2>
+        <div id="notes-display"></div>
+    </div>
+
+    <button id="note-toggle-btn" style="display:none; position:fixed; bottom:30px; left:50%; transform:translateX(-50%); background:#23a6d5; color:white; padding:15px 30px; border-radius:50px; border:none; cursor:pointer; font-weight:bold; box-shadow: 0 4px 15px rgba(0,0,0,0.2);" onclick="toggleNoteEditor()">📝 أضف ملاحظة</button>
+    
+    <div id="note-editor">
+        <textarea id="noteText" placeholder="اكتب ملاحظتك هنا..."></textarea>
+        <button class="btn btn-primary" onclick="saveNote()">حفظ الملاحظة</button>
+        <button class="btn btn-secondary" onclick="toggleNoteEditor()">إلغاء</button>
+    </div>
+
+    <script>
+        // فحص الذاكرة عند التحميل
+        function checkLogin() {
+            const savedName = localStorage.getItem('userName');
+            const savedDate = localStorage.getItem('userDate');
+
+            if (savedName && savedDate) {
+                enterDashboard(savedName, savedDate);
+            } else {
+                document.getElementById('main-container').style.display = 'block';
+            }
+            loadNotes();
+        }
+
+        function showAuth() {
+            document.getElementById('main-container').style.display = 'none';
+            document.getElementById('auth-page').style.display = 'block';
+        }
+
+        function showSignup() {
+            document.getElementById('initial-options').style.display = 'none';
+            document.getElementById('signup-form').style.display = 'block';
+        }
+
+        function saveAccount() {
+            const name = document.getElementById('nameInput').value;
+            const date = document.getElementById('dateInput').value;
+            if (name && date) {
+                localStorage.setItem('userName', name);
+                localStorage.setItem('userDate', date);
+                enterDashboard(name, date);
+            } else { alert("يرجى ملء كافة الحقول"); }
+        }
+
+        function enterDashboard(name, date) {
+            document.getElementById('main-container').style.display = 'none';
+            document.getElementById('auth-page').style.display = 'none';
+            document.getElementById('dispName').innerText = name;
+            document.getElementById('dispDate').innerText = date;
+            
+            document.body.style.background = "#fcfcfc";
+            document.body.style.animation = "none";
+            document.getElementById('user-profile').style.display = 'block';
+            document.getElementById('content-dashboard').style.display = 'block';
+            document.getElementById('note-toggle-btn').style.display = 'block';
+        }
+
+        function toggleDropdown() {
+            const dd = document.getElementById('dropdown');
+            dd.style.display = (dd.style.display === 'block') ? 'none' : 'block';
+        }
+
+        function toggleNoteEditor() {
+            const editor = document.getElementById('note-editor');
+            editor.style.display = (editor.style.display === 'block') ? 'none' : 'block';
+        }
+
+        function saveNote() {
+            const text = document.getElementById('noteText').value;
+            if (!text) return;
+            let notes = JSON.parse(localStorage.getItem('myNotes') || "[]");
+            notes.push(text);
+            localStorage.setItem('myNotes', JSON.stringify(notes));
+            document.getElementById('noteText').value = "";
+            toggleNoteEditor();
+            loadNotes();
+        }
+
+        function loadNotes() {
+            const display = document.getElementById('notes-display');
+            display.innerHTML = "";
+            let notes = JSON.parse(localStorage.getItem('myNotes') || "[]");
+            notes.forEach((note, index) => {
+                const card = document.createElement('div');
+                card.className = 'note-card';
+                card.innerHTML = `<span class="delete-note" onclick="deleteNote(${index})">حذف</span><p>${note}</p>`;
+                display.prepend(card);
+            });
+        }
+
+        function deleteNote(index) {
+            let notes = JSON.parse(localStorage.getItem('myNotes') || "[]");
+            notes.splice(index, 1);
+            localStorage.setItem('myNotes', JSON.stringify(notes));
+            loadNotes();
+        }
+
+        function logout() {
+            if(confirm("سيتم حذف جميع بياناتك وملاحظاتك نهائياً، هل أنت متأكد؟")) {
+                localStorage.clear();
+                location.reload();
+            }
+        }
+    </script>
+</body>
+</html>
